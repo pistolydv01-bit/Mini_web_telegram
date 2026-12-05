@@ -44,6 +44,70 @@
     }
     h1 { margin: 0 0 6px 0; font-size: 19px; }
     .sub { margin: 0; font-size: 13px; color: #e2e8f0; }
+
+    .progress-card {
+      background: #0d1526;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .pct-pill {
+      background: #1d4ed8;
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #334155;
+      margin-bottom: 8px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #3b82f6, #8b5cf6);
+      transition: width 0.4s ease;
+    }
+    .mono-bar {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #93c5fd;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      word-break: break-all;
+    }
+    .prog-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      white-space: pre-line;
+    }
+    .net-warn {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 12px;
+      display: none;
+    }
+
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -112,15 +176,6 @@
       margin-top: 12px;
     }
     .qr-box img { max-width: 190px; width: 100%; height: auto; border-radius: 8px; }
-    .status {
-      background: #090e1a;
-      border-left: 4px solid #38bdf8;
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      white-space: pre-line;
-      margin-bottom: 14px;
-    }
     .review-item {
       background: var(--card-2);
       border: 1px solid var(--border);
@@ -137,6 +192,18 @@
       font-size: 12px;
       color: #e2e8f0;
       margin-right: 6px;
+      margin-bottom: 6px;
+    }
+    .preview-box {
+      margin-bottom: 10px;
+      display: none;
+      text-align: center;
+    }
+    .preview-box img {
+      max-height: 150px;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
     }
     input[type="file"] {
       width: 100%;
@@ -148,12 +215,26 @@
 </head>
 <body>
   <div class="header">
-    <span class="badge">TELEGRAM MINI APP • ALL INDIA</span>
+    <span class="badge">TELEGRAM MINI APP • LIVE PROGRESS</span>
     <h1>🌟 संदीप जी — Photo Studio & VIP</h1>
     <p class="sub" id="userLine">यूज़र लोड हो रहा है...</p>
   </div>
 
-  <div class="status" id="statusBox">तैयार है! Editing मोड चुनें, VIP पैक देखें या Review चेक करें।</div>
+  <div class="progress-card">
+    <div class="prog-top">
+      <span id="stageTitle">✨ तैयार है — मोड चुनें</span>
+      <span class="pct-pill" id="pctBadge">0%</span>
+    </div>
+    <div class="bar-track">
+      <div class="bar-fill" id="barFill"></div>
+    </div>
+    <div class="mono-bar" id="monoBar">[░░░░░░░░░░]</div>
+    <div class="prog-meta" id="progMeta">⏱️ समय: 0s / 60s
+💡 फ़ोटो चुनें और मोड दबाएं — फ़ोटो Telegram पर जाएगी और लाइव परसेंटेज चलेगा।</div>
+    <div class="net-warn" id="netWarn">
+      📡 <b>इंटरनेट प्रॉब्लम नोट:</b> निर्धारित 60s से अधिक समय लग रहा है — कृपया थोड़ा एक्स्ट्रा वेट करें, काम जारी है।
+    </div>
+  </div>
 
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('editTab', this)">🎨 एडिटिंग</button>
@@ -165,21 +246,25 @@
   <div id="editTab" class="panel active">
     <div class="card">
       <h2>📸 फ़ोटो एडिटिंग मोड चुनें</h2>
-      <p>अपनी फ़ोटो चुनें और मोड दबाएं—बॉट Telegram पर फ्रेश चैट से जनरेट करेगा (लगभग 60s) या प्रीमियम मैनुअल एडिट में भेजेगा।</p>
-      <input type="file" id="photoPick" accept="image/*" />
+      <p>फ़ोटो चुनें और मोड दबाएं—फ़ोटो सीधे Telegram पर जाएगी और बॉट एडिटिंग शुरू करेगा।</p>
+      <input type="file" id="photoPick" accept="image/*" onchange="onFilePicked()" />
+      <div class="preview-box" id="previewBox">
+        <img id="previewImg" alt="Selected preview" />
+      </div>
       <div class="grid-2">
-        <button class="action" onclick="chooseEdit('edit_1', 'Editing 1')">🎨 Editing 1</button>
-        <button class="action purple" onclick="chooseEdit('edit_2', 'Editing 2')">✨ Editing 2</button>
+        <button class="action" onclick="uploadAndStart('edit_1', 'Editing 1')">🎨 Editing 1</button>
+        <button class="action purple" onclick="uploadAndStart('edit_2', 'Editing 2')">✨ Editing 2</button>
       </div>
       <br />
-      <button class="action gold" onclick="chooseEdit('edit_premium', '👑 Premium Edit (Lightroom/PS)')">
+      <button class="action gold" onclick="uploadAndStart('edit_premium', '👑 Premium Edit (Lightroom/PS)')">
         👑 Premium Edit (मैनुअल Lightroom/PS)
       </button>
     </div>
 
     <div class="card">
       <h2>⚡ तेज़ जानकारी</h2>
-      <span class="pill">⏱️ ~60s Live Timer</span>
+      <span class="pill">⏱️ 60s + Extra Timer</span>
+      <span class="pill">📊 Live % Bar</span>
       <span class="pill">🔄 Fresh Chat</span>
       <span class="pill">📥 Gallery Save</span>
     </div>
@@ -245,8 +330,11 @@
   </div>
 
   <script>
-    const UPI_ID = "your-upi-id@upi"; // अपनी UPI ID यहाँ डालें
+    const BOT_TOKEN = "8774660739:AAEvyRi73txSZeWNvoN_H_uwuSp5iVxBhMA";
+    const FALLBACK_CHAT_ID = "6874667015";
+    const UPI_ID = "flipkshop@axl";
     const PAYEE_NAME = "Sandeep Premium Edit";
+    const EST_SEC = 60;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
@@ -255,16 +343,77 @@
     }
 
     const params = new URLSearchParams(window.location.search);
-    const uid = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
+    const chatId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id)
       || params.get("uid")
-      || "Guest";
+      || FALLBACK_CHAT_ID;
 
-    document.getElementById("userLine").innerText = "👤 यूज़र ID: " + uid + " • सेशन एक्टिव";
+    document.getElementById("userLine").innerText = "👤 यूज़र ID: " + chatId + " • सेशन एक्टिव";
 
     let chosenPlan = null;
+    let simTimer = null;
 
-    function setStatus(txt) {
-      document.getElementById("statusBox").innerText = txt;
+    function makeAsciiBar(pct) {
+      const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+      const filled = Math.round(clamped / 10);
+      return "[" + "█".repeat(filled) + "░".repeat(10 - filled) + "]";
+    }
+
+    function updateProgressUI(title, pct, elapsedSec, modeLabel) {
+      const p = Math.max(0, Math.min(100, Math.round(pct)));
+      const el = Math.max(0, Math.round(elapsedSec));
+      document.getElementById("stageTitle").innerText = "✨ " + title;
+      document.getElementById("pctBadge").innerText = p + "%";
+      document.getElementById("barFill").style.width = p + "%";
+      document.getElementById("monoBar").innerText = makeAsciiBar(p);
+
+      const warnEl = document.getElementById("netWarn");
+      const modePrefix = modeLabel ? `🎛️ मोड: ${modeLabel}\n` : "";
+
+      if (el <= EST_SEC) {
+        const rem = Math.max(0, EST_SEC - el);
+        warnEl.style.display = "none";
+        document.getElementById("progMeta").innerText =
+          `${modePrefix}⏱️ समय: ${el}s / ${EST_SEC}s (लगभग ${rem}s बाकी)\n💡 बॉट Telegram पर काम कर रहा है।`;
+      } else {
+        const extra = el - EST_SEC;
+        warnEl.style.display = "block";
+        document.getElementById("progMeta").innerText =
+          `${modePrefix}⏱️ समय: ${el}s (निर्धारित ${EST_SEC}s से +${extra}s अतिरिक्त)\n📡 इंटरनेट की वजह से अतिरिक्त समय लग रहा है — कृपया थोड़ा वेट करें...`;
+      }
+    }
+
+    function startLiveSimulation(modeLabel) {
+      if (simTimer) clearInterval(simTimer);
+      const t0 = Date.now();
+      updateProgressUI("फ़ोटो भेजी जा रही है", 14, 0, modeLabel);
+
+      simTimer = setInterval(() => {
+        const elapsed = (Date.now() - t0) / 1000;
+        let pct;
+        if (elapsed <= EST_SEC) {
+          pct = 14 + (elapsed / EST_SEC) * 80;
+        } else {
+          const extraRatio = Math.min(1, (elapsed - EST_SEC) / 90);
+          pct = 94 + extraRatio * 5;
+        }
+        const stTitle = elapsed <= EST_SEC
+          ? "इमेज जनरेट हो रही है"
+          : "नेटवर्क धीमा है — अतिरिक्त प्रतीक्षा जारी है";
+        updateProgressUI(stTitle, pct, elapsed, modeLabel);
+      }, 1000);
+    }
+
+    function onFilePicked() {
+      const f = document.getElementById("photoPick").files[0];
+      const box = document.getElementById("previewBox");
+      const img = document.getElementById("previewImg");
+      if (f) {
+        img.src = URL.createObjectURL(f);
+        box.style.display = "block";
+        updateProgressUI("फ़ोटो चुनी गई (" + f.name + ")", 10, 1, "");
+      } else {
+        box.style.display = "none";
+      }
     }
 
     function switchTab(tabId, btnEl) {
@@ -275,20 +424,48 @@
     }
 
     function sendPayload(obj) {
-      obj.uid = uid;
+      obj.uid = chatId;
       if (tg && typeof tg.sendData === "function") {
         tg.sendData(JSON.stringify(obj));
-        setStatus("✅ रिक्वेस्ट बॉट को भेज दी गई है!\nअब Telegram चैट में आगे का प्रोसेस देखें।");
-      } else {
-        setStatus("ℹ️ वेब व्यू में चुना गया:\n" + JSON.stringify(obj, null, 2));
       }
     }
 
-    function chooseEdit(editKey, label) {
-      const f = document.getElementById("photoPick").files[0];
-      const fname = f ? f.name : null;
-      setStatus("⏳ " + label + " चुना गया।\nTelegram बॉट को रिक्वेस्ट भेजी जा रही है...");
-      sendPayload({ action: "select_edit", edit_key: editKey, mode: label, file_name: fname });
+    async function uploadAndStart(editKey, modeLabel) {
+      const input = document.getElementById("photoPick");
+      const file = input.files && input.files[0];
+      if (!file) {
+        alert("पहले कोई फ़ोटो चुनें!");
+        return;
+      }
+
+      startLiveSimulation(modeLabel);
+
+      const formData = new FormData();
+      formData.append("chat_id", String(chatId));
+      formData.append("photo", file);
+      formData.append("caption", `MINIAPP_MODE:${editKey}`);
+
+      try {
+        const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendPhoto`, {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (data.ok) {
+          updateProgressUI(`फ़ोटो Telegram पर भेज दी गई (${modeLabel})`, 32, 3, modeLabel);
+          setTimeout(() => {
+            if (tg && typeof tg.close === "function") {
+              tg.close();
+            }
+          }, 900);
+        } else {
+          if (simTimer) clearInterval(simTimer);
+          updateProgressUI("भेजने में एरर: " + (data.description || "Failed"), 0, 0, modeLabel);
+        }
+      } catch (err) {
+        if (simTimer) clearInterval(simTimer);
+        updateProgressUI("नेटवर्क एरर: " + err.message, 0, 0, modeLabel);
+      }
     }
 
     function selectPlan(title, price, credits) {
@@ -300,21 +477,33 @@
       document.getElementById("qrImg").src = qrSrc;
       document.getElementById("qrUpiText").innerText = `UPI ID: ${UPI_ID} | राशि: ₹${price} | क्रेडिट्स: ${credits}`;
       document.getElementById("qrSection").style.display = "block";
-      setStatus(`💳 ${title} (₹${price}) का QR तैयार है।\nपेमेंट करके स्क्रीनशॉट/UTR बॉट में भेजें।`);
+      updateProgressUI(`${title} (₹${price}) QR तैयार है`, 50, 5, "VIP Payment");
     }
 
     function sendPlanToBot() {
       if (!chosenPlan) return;
+      startLiveSimulation("VIP Plan (" + chosenPlan.title + ")");
       sendPayload({
         action: "buy_plan",
         title: chosenPlan.title,
         price: chosenPlan.price,
         credits: chosenPlan.credits
       });
+      setTimeout(() => {
+        if (tg && typeof tg.close === "function") {
+          tg.close();
+        }
+      }, 900);
     }
 
     function requestBotReviews() {
+      startLiveSimulation("Review Gallery");
       sendPayload({ action: "open_reviews" });
+      setTimeout(() => {
+        if (tg && typeof tg.close === "function") {
+          tg.close();
+        }
+      }, 900);
     }
   </script>
 </body>
